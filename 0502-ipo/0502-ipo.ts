@@ -1,41 +1,37 @@
-function findMaximizedCapital(
-    k: number,
-    w: number,
-    profits: number[],
-    capital: number[]
-): number {
-    // Pass <number> so enqueue/dequeue know each item is a number
-    const queue = new MaxPriorityQueue<number>();
+function findMaximizedCapital(  k: number, w: number, 
+                                profits: number[], capital: number[]): number {
 
-    const combinedData: number[][] = capital.map((item, idx) => [item, profits[idx]]);
-    combinedData.sort((a, b) => a[0] - b[0]);
+    let totalProfit = 0, maxCost = 0;
 
-    let currentCapital: number = w;
-    let currentIdx: number = 0;
+    // the idea is to maximize the profit within current capital capability
+    const projects: Item[] = profits.map( (profit, idx) => {
+        totalProfit += profit;
+        maxCost = Math.max( maxCost, capital[idx] );
+        return { profit: profit, capitalRequired: capital[idx] };
+    } );
 
-    while (k > 0) {
-        while (
-            currentIdx < combinedData.length &&
-            combinedData[currentIdx][0] <= currentCapital
-        ) {
-            const [, profit] = combinedData[currentIdx];
-            queue.enqueue(profit);
-            currentIdx += 1;
-        }
+    if ( k >= projects.length && maxCost <= w )
+        return w + totalProfit;
 
-        if (queue.isEmpty()) {
-            return currentCapital;
-        }
+    // sort by capital required.
+    projects.sort( (a,b) => a.capitalRequired - b.capitalRequired );
+    
+    const heap = new PriorityQueue<Item>( (a,b) => b.profit - a.profit );
 
-        // In v6, dequeue() returns the value directly (number | null)
-        const bestProfit = queue.dequeue();
-        if (bestProfit === null) {
-            return currentCapital;
-        }
-
-        currentCapital += bestProfit;
-        k -= 1;
+    let i=0;
+    while ( k > 0 ) {
+        while ( i < projects.length && w >= projects[i].capitalRequired ) 
+        { heap.push( projects[i] ); i++; }
+        if ( !heap.size() ) break;
+        const selectProject = heap.pop();
+        w += selectProject.profit;
+        k--;
     }
 
-    return currentCapital;
+    return w;
+};
+
+interface Item {
+    profit: number;
+    capitalRequired: number;
 }
