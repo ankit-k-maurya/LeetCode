@@ -1,9 +1,7 @@
 function hammingWeight(n: number): number {
-    let count: number = 0;
-
-    while (n){
-        count += (n & 1);
-        n >>= 1;
+    let counter = 0
+    for (let i = n; i > 0; i >>= 1) {
+        counter += (i & 1)
     }
-    return count;
+    return counter
 };
